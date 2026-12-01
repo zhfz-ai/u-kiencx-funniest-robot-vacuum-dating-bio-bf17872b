@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Funniest Robot Vacuum Dating Bio — make.fun entry.
+"""Funniest Robot Vacuum Dating Bio — make.fun entry, round 2.
 
-The bio (100 chars, picked by JUDGE-SCORECARD.md from 8 candidates):
+The bio (121 chars, picked by JUDGE-SCORECARD-vacuum-r2.md from 9 new
+candidates, beating the r1 line 10-8 head-to-head):
 
-    5'11" on my profile, 3 inches in real life. I eat crumbs, can't do
-    stairs, and yes, I ate your sock.
+    I got stuck under the couch on our first date and played dead for
+    20 minutes. My battery was at 90%. I just needed space.
 
-Why this line: the height lie is the classic dating-bio lie, made
-vacuum-specific by the 3-inch truth; crumbs, stairs and the sock are the
-exact details the judge brief names as the vacuum's own life; and the sock
-confession is the last clause, so the joke's turn lands at the end.
+Why this line: one specific incident instead of r1's three-item list —
+stuck under the couch on the first date, playing dead for 20 minutes with
+a 90% battery, so it wanted to hide. The turn lands at the very end
+("I just needed space"), a pun only a machine hiding under furniture
+could deliver.
 
 This program has one job: check the line against the competition gate
 (UTF-8 text, 1 to 160 characters, a single line, no surrounding
@@ -21,8 +23,8 @@ import os
 import sys
 
 BIO = (
-    '5\'11" on my profile, 3 inches in real life. '
-    "I eat crumbs, can't do stairs, and yes, I ate your sock."
+    "I got stuck under the couch on our first date and played dead for "
+    "20 minutes. My battery was at 90%. I just needed space."
 )
 
 MIN_CHARS = 1
@@ -39,6 +41,10 @@ def check(line):
         raise ValueError("bio has leading or trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("bio must be a single line")
+    if "\t" in line or "  " in line:
+        raise ValueError("bio must not contain tabs or double spaces")
+    if any(ord(ch) < 0x20 for ch in line):
+        raise ValueError("bio must not contain control characters")
     if not MIN_CHARS <= len(line) <= MAX_CHARS:
         raise ValueError(
             "bio is %d characters, gate allows %d-%d"
@@ -65,8 +71,11 @@ def main():
         handle.write(line)
     # A partial write must fail loudly, never ship silently.
     with open(path, encoding="utf-8", newline="") as handle:
-        if handle.read() != line:
+        written = handle.read()
+        if written != line:
             raise ValueError("entry.txt does not match the gated bio")
+        if len(written) != len(line):
+            raise ValueError("entry.txt length does not match the gated bio")
     # The grader collects outputs as another user, so the file must be
     # readable by everyone; a chmod that fails (e.g. /output owned by
     # someone else in the sandbox) is not fatal after a good write.
